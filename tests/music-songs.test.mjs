@@ -26,6 +26,36 @@ const sourceHashes = {
 const hash = (value) =>
   createHash("sha256").update(JSON.stringify(value)).digest("hex");
 
+test("saved tabs add eight songs without replacing the existing seven", () => {
+  assert.equal(SONGS.length, 15);
+  const expected = {
+    chariot: [8, ["Em", "C", "G", "D", "A", "A7", "Cm", "Bm", "B7", "F"]],
+    "count-on-me": [9, ["C", "Em", "Am", "G", "F", "Dm"]],
+    "dont-let-me-down": [10, ["D#", "A#", "F", "Gm"]],
+    "eleanor-rigby": [7, ["C", "Em", "Em7", "Em6"]],
+    "everything-i-wanted": [9, ["Dmaj7", "E", "C#m", "C#7"]],
+    "i-see-fire": [8, ["Am", "F", "G", "C", "Dm", "Em"]],
+    "i-will-follow-you-into-the-dark": [7, ["Am", "C", "F", "G", "E", "Fm"]],
+    "nothing-else-matters": [11, ["Em", "Am", "C", "D", "G", "B7", "A"]],
+  };
+  for (const [id, [count, chords]] of Object.entries(expected)) {
+    const song = SONGS.find((s) => s.id === id);
+    assert.equal(song.sections.length, count, id);
+    assert.deepEqual(songChords(song), chords, id);
+    assert.match(song.source, /^https:\/\/tabs.ultimate-guitar.com\/tab\//);
+    assert.ok(song.sections.every((s) => s.lines.length > 0));
+    for (const section of song.sections)
+      for (const line of section.lines)
+        assert.notEqual(
+          line.segments
+            .map((s) => s.text)
+            .join("")
+            .trim(),
+          "X",
+        );
+  }
+});
+
 test("uploaded practice charts retain sections, vocabulary and performance cues", () => {
   const expected = {
     riptide: {

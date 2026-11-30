@@ -81,7 +81,7 @@ test("songs float to the top after opening, persist on reload and tolerate corru
 }) => {
   await page.goto("/music/songs/");
   const titles = page.locator(".song-index-card h2");
-  await expect(titles.first()).toHaveText("Fly Me to the Moon");
+  await expect(titles.first()).toHaveText("Chariot");
   await expect(page.locator(".music-offline output")).toHaveText(
     "Available offline",
   );
@@ -105,7 +105,7 @@ test("songs float to the top after opening, persist on reload and tolerate corru
     localStorage.setItem("music.song-recents.v1", "broken"),
   );
   await page.reload();
-  await expect(titles.first()).toHaveText("Fly Me to the Moon");
+  await expect(titles.first()).toHaveText("Chariot");
 });
 
 test("songs and navigation work with local storage blocked", async ({

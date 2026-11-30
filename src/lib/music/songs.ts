@@ -1,7 +1,15 @@
 import type { Song, SongLine } from "./song";
+import chariot from "./songs/chariot.ts";
+import countOnMe from "./songs/count-on-me.ts";
+import dontLetMeDown from "./songs/dont-let-me-down.ts";
+import eleanorRigby from "./songs/eleanor-rigby.ts";
+import everythingIWanted from "./songs/everything-i-wanted.ts";
 import flyMeToTheMoon from "./songs/fly-me-to-the-moon.ts";
 import heyThereDelilah from "./songs/hey-there-delilah.ts";
+import iSeeFire from "./songs/i-see-fire.ts";
+import iWillFollowYouIntoTheDark from "./songs/i-will-follow-you-into-the-dark.ts";
 import letItBe from "./songs/let-it-be.ts";
+import nothingElseMatters from "./songs/nothing-else-matters.ts";
 import riptide from "./songs/riptide.ts";
 import stitches from "./songs/stitches.ts";
 
@@ -617,4 +625,12 @@ export const SONGS: Song[] = [
   heyThereDelilah,
   letItBe,
   riptide,
+  chariot,
+  countOnMe,
+  dontLetMeDown,
+  eleanorRigby,
+  everythingIWanted,
+  iSeeFire,
+  iWillFollowYouIntoTheDark,
+  nothingElseMatters,
 ];

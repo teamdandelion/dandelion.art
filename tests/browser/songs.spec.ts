@@ -1,10 +1,40 @@
 import { expect, test } from "@playwright/test";
+import { SONGS } from "../../src/lib/music/songs";
 
 test("new songs are linked, have chord dialogs and cold-open offline", async ({
   page,
   context,
 }) => {
+  test.setTimeout(90000);
   const songs = [
+    { id: "chariot", title: "Chariot", chord: "Cm", count: 8 },
+    { id: "count-on-me", title: "Count on Me", chord: "Dm", count: 9 },
+    {
+      id: "dont-let-me-down",
+      title: "Don’t Let Me Down",
+      chord: "D#",
+      count: 10,
+    },
+    { id: "eleanor-rigby", title: "Eleanor Rigby", chord: "Em6", count: 7 },
+    {
+      id: "everything-i-wanted",
+      title: "Everything I Wanted",
+      chord: "C#7",
+      count: 9,
+    },
+    { id: "i-see-fire", title: "I See Fire", chord: "Am", count: 8 },
+    {
+      id: "i-will-follow-you-into-the-dark",
+      title: "I Will Follow You into the Dark",
+      chord: "Fm",
+      count: 7,
+    },
+    {
+      id: "nothing-else-matters",
+      title: "Nothing Else Matters",
+      chord: "B7",
+      count: 11,
+    },
     { id: "riptide", title: "Riptide", chord: "Am", count: 11 },
     { id: "let-it-be", title: "Let It Be", chord: "Am7/G", count: 11 },
     { id: "stitches", title: "Stitches", chord: "Em", count: 9 },
@@ -84,14 +114,8 @@ test("long song lines wrap on phones with no internal scrollbars", async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  for (const song of [
-    "let-it-be",
-    "hallelujah",
-    "ocean-eyes",
-    "stitches",
-    "fly-me-to-the-moon",
-    "hey-there-delilah",
-  ]) {
+  test.setTimeout(90000);
+  for (const song of SONGS.map((s) => s.id)) {
     await page.goto(`/music/songs/${song}/`);
     for (const width of [320, 390, 430, 1280]) {
       await page.setViewportSize({ width, height: 844 });
