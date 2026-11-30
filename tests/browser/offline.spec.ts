@@ -1,10 +1,12 @@
 import { createServer } from "node:http";
 import { expect, test } from "@playwright/test";
+import { SONGS } from "../../src/lib/music/songs";
 
 test("offline updates wait for approval and failed downloads preserve the working app", async ({
   page,
   browserName,
 }) => {
+  test.setTimeout(60000);
   let stopped = false;
   let revision = "initial-failure";
   let broken = true;
@@ -72,7 +74,7 @@ test("offline updates wait for approval and failed downloads preserve the workin
     expect(await page.evaluate(() => Reflect.get(window, "updateMarker"))).toBe(
       true,
     );
-    await update.click();
+    await Promise.all([page.waitForEvent("domcontentloaded"), update.click()]);
     await expect(page.locator(".music-offline output")).toHaveText(
       "Available offline",
     );
@@ -113,6 +115,17 @@ test("offline updates wait for approval and failed downloads preserve the workin
     const context = page.context();
     await page.close();
     const cold = await context.newPage();
+    for (const song of SONGS) {
+      await cold.goto(
+        `http://127.0.0.1:${address.port}/music/songs/${song.id}/`,
+      );
+      await expect(
+        cold.getByRole("heading", { name: song.title, exact: true }),
+      ).toBeVisible();
+      await expect(cold.locator(".song-score section")).toHaveCount(
+        song.sections.length,
+      );
+    }
     await cold.goto(
       `http://127.0.0.1:${address.port}/music/chord?chord=C&instrument=guitar-eadgbe&frets=x,3,2,0,1,0`,
     );
