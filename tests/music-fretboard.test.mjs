@@ -97,8 +97,21 @@ test("preferences have safe defaults and reject removed or malformed settings", 
     for (const mode of Object.keys(KEY_ROOTS))
       for (const tonic of KEY_ROOTS[mode]) {
         const value = { instrumentId: ins.id, tonic, mode };
-        assert.deepEqual(parsePreferences(JSON.stringify(value)), value);
+        assert.deepEqual(parsePreferences(JSON.stringify(value)), {
+          ...value,
+          keepScreenAwake: true,
+        });
       }
+});
+test("screen awake preference accepts only an explicit false to opt out", () => {
+  assert.equal(
+    parsePreferences('{"keepScreenAwake":false}').keepScreenAwake,
+    false,
+  );
+  assert.equal(
+    parsePreferences('{"keepScreenAwake":"false"}').keepScreenAwake,
+    true,
+  );
 });
 test("every key and instrument has renderable diatonic and expanded related shapes", () => {
   for (const ins of INSTRUMENTS)
