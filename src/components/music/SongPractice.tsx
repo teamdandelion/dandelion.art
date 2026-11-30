@@ -11,6 +11,7 @@ import { searchVoicings } from "../../lib/music/voicing-search";
 import { useMusicPreferences } from "./MusicSettings";
 import SongScore from "./SongScore";
 import UkeDiagram from "./UkeDiagram";
+import { useScreenAwake } from "./useScreenAwake";
 import { useSongScroll } from "./useSongScroll";
 import { PlayButton } from "./VoicingPlayback";
 import VoicingWidget from "./VoicingWidget";
@@ -265,7 +266,8 @@ function Practice({
 }
 
 export default function SongPractice({ song }: { song: Song }) {
-  const { ready, instrument, update } = useMusicPreferences();
+  const { ready, instrument, update, keepScreenAwake } = useMusicPreferences();
+  useScreenAwake(ready && keepScreenAwake);
   useEffect(() => {
     rememberSong(song.id);
   }, [song.id]);

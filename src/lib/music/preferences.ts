@@ -19,11 +19,13 @@ export const KEY_ROOTS = {
   ],
 };
 export type MusicPreferences = {
+  keepScreenAwake: boolean;
   instrumentId: string;
   tonic: string;
   mode: Key["mode"];
 };
 export const DEFAULT_PREFERENCES: MusicPreferences = {
+  keepScreenAwake: true,
   instrumentId: GUITAR.id,
   tonic: "G",
   mode: "major",
@@ -34,6 +36,7 @@ export function parsePreferences(raw: string | null): MusicPreferences {
     const value = JSON.parse(raw ?? "null");
     const mode = value?.mode === "natural-minor" ? "natural-minor" : "major";
     return {
+      keepScreenAwake: value?.keepScreenAwake !== false,
       instrumentId: INSTRUMENTS.some((i) => i.id === value?.instrumentId)
         ? value.instrumentId
         : GUITAR.id,

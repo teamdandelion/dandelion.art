@@ -144,7 +144,8 @@ export default function MusicSettings() {
   const [light, setLight] = useState(true);
   const tray = useRef<HTMLDialogElement>(null);
   const launcher = useRef<HTMLButtonElement>(null);
-  const { instrument, tonic, mode } = useMusicPreferences();
+  const { instrument, tonic, mode, keepScreenAwake, update } =
+    useMusicPreferences();
   const selection = `${instrument.name}, ${formatNote(parseNote(tonic))} ${mode === "major" ? "major" : "minor"}`;
   useEffect(() => {
     if (!open) return;
@@ -241,6 +242,16 @@ export default function MusicSettings() {
           Light theme
         </label>
         <OfflineStatus onAttention={setAttention} />
+        <label className="ms-appearance">
+          <input
+            type="checkbox"
+            checked={keepScreenAwake}
+            onChange={(event) =>
+              update({ keepScreenAwake: event.target.checked })
+            }
+          />{" "}
+          Keep screen awake while viewing songs
+        </label>
         <a className="ms-site-link" href="/">
           Visit dandelion.art ↗
         </a>
