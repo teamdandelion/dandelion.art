@@ -4,15 +4,10 @@
   text-align: center;
   color: var(--site-text);
 }
-.piano-read h1,
-.piano-read h2 {
+.piano-read h1 {
   font:
     400 clamp(1.65rem, 6vw, 2.3rem) / 1.2 Georgia,
     serif;
-}
-.piano-read h2 {
-  font-size: 1.5rem;
-  color: var(--site-accent);
 }
 .piano-read p {
   font-size: 0.9rem;
@@ -68,51 +63,86 @@
   margin-top: 10px;
   max-width: 430px;
 }
-.pr-measure {
-  flex-wrap: nowrap;
-  gap: 2px;
-  margin: 6px auto 2px;
-  max-width: 365px;
-  border-bottom: 1px solid var(--site-border);
-  padding-bottom: 5px;
+.piano-read:has(.pr-systems) {
+  max-width: 900px;
 }
-.pr-measure h2 {
-  white-space: nowrap;
-  margin-right: auto;
-  padding-left: 5px;
-  font-size: clamp(1.1rem, 5vw, 1.45rem);
+.pr-system {
+  position: relative;
+  scroll-margin-block: 6px 160px;
+  margin: 12px auto;
+  max-width: 520px;
 }
-.pr-measure select,
-.pr-measure button {
-  padding: 0 4px;
-  background: transparent;
-  border: 0;
-}
-.pr-measure button {
-  color: var(--site-accent);
-  font-size: 1.25rem;
-}
-@media (max-width: 370px) {
-  .pr-measure select {
-    width: 96px;
-    padding-inline: 0;
-    font-size: 13px;
+@media (min-width: 720px) {
+  .pr-system {
+    max-width: none;
   }
-  .pr-measure h2 {
-    font-size: 16px;
-    padding-left: 0;
-  }
+}
+.pr-score,
+.pr-dock svg {
+  display: block;
+  width: 100%;
+  fill: currentColor;
 }
 .pr-score text {
   font-family: system-ui, sans-serif;
 }
-.pr-score + .pr-row {
-  margin-top: 2px;
+.pr-beats {
+  position: absolute;
+  display: flex;
+  bottom: 0;
+}
+.pr-beats button {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  cursor: pointer;
+  background: transparent;
+  border: 1px dotted color-mix(in srgb, var(--site-accent) 27%, transparent);
+  border-radius: 7px;
+  scroll-margin-bottom: 160px;
+}
+.pr-beats button[aria-pressed="true"],
+.pr-beats button:focus-visible {
+  background: color-mix(in srgb, var(--site-accent) 12%, transparent);
+  border: 1px solid var(--site-accent);
+}
+.pr-dock {
+  position: sticky;
+  bottom: 0;
+  background: var(--site-surface);
+  padding: 8px 0 max(6px, env(safe-area-inset-bottom));
+  border-top: 1px solid var(--site-border);
+}
+.pr-dock svg {
+  max-width: 410px;
+  margin: auto;
+}
+.pr-dock .pr-row {
+  margin: 6px auto 0;
+  flex-wrap: nowrap;
+}
+.pr-dock select,
+.pr-dock button {
+  padding-inline: 4px;
+  min-width: 0;
+}
+@media (max-height: 500px) {
+  .pr-dock {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .pr-dock svg {
+    width: 40%;
+  }
+  .pr-dock .pr-row {
+    margin: auto;
+  }
 }
 @media (max-width: 370px) {
   .pr-row button,
   .pr-row select {
     font-size: 14px;
-    padding-inline: 6px;
+    padding-inline: 4px;
   }
 }
