@@ -1,6 +1,34 @@
 import { expect, test } from "@playwright/test";
 import { bars, deck, measure } from "../../src/lib/music/satie";
 
+test("engraved measures fit on phones with either theme", async ({ page }) => {
+  await page.goto("/music/piano/");
+  const panel = page.locator(".pr-panel");
+  await expect(page.locator(".pr-score")).toBeVisible();
+  for (const bar of [1, 2, 5, 22, 25, 37, 38, 78]) {
+    await page.setViewportSize({ width: bar === 25 ? 320 : 393, height: 852 });
+    await page.evaluate(
+      (theme) => {
+        document.documentElement.dataset.theme = theme;
+      },
+      bar % 2 ? "dark" : "light",
+    );
+    await page
+      .getByRole("combobox", { name: "Measure" })
+      .selectOption(String(bar - 1));
+    await expect(
+      page.getByRole("img", { name: new RegExp(`^Measure ${bar},`) }),
+    ).toBeVisible();
+    expect(
+      await panel.locator(".pr-measure").evaluate((el) => el.clientHeight),
+    ).toBeLessThan(60);
+    expect(await panel.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(
+      true,
+    );
+    await panel.screenshot({ path: `/tmp/study-bar-${bar}.png` });
+  }
+});
+
 test("Satie has both endings and correct held pitches", () => {
   expect(bars.length).toBe(78);
   expect(measure(0).active(2)).toEqual([43, 59, 62, 66]);

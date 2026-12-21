@@ -68,6 +68,47 @@
   margin-top: 10px;
   max-width: 430px;
 }
+.pr-measure {
+  flex-wrap: nowrap;
+  gap: 2px;
+  margin: 6px auto 2px;
+  max-width: 365px;
+  border-bottom: 1px solid var(--site-border);
+  padding-bottom: 5px;
+}
+.pr-measure h2 {
+  white-space: nowrap;
+  margin-right: auto;
+  padding-left: 5px;
+  font-size: clamp(1.1rem, 5vw, 1.45rem);
+}
+.pr-measure select,
+.pr-measure button {
+  padding: 0 4px;
+  background: transparent;
+  border: 0;
+}
+.pr-measure button {
+  color: var(--site-accent);
+  font-size: 1.25rem;
+}
+@media (max-width: 370px) {
+  .pr-measure select {
+    width: 96px;
+    padding-inline: 0;
+    font-size: 13px;
+  }
+  .pr-measure h2 {
+    font-size: 16px;
+    padding-left: 0;
+  }
+}
+.pr-score text {
+  font-family: system-ui, sans-serif;
+}
+.pr-score + .pr-row {
+  margin-top: 2px;
+}
 @media (max-width: 370px) {
   .pr-row button,
   .pr-row select {
