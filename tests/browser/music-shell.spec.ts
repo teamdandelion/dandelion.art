@@ -15,7 +15,7 @@ test("music navigation stays in-app, settings are compact and theme survives nav
   await page.goto("/music/chords/");
   await page.evaluate(() => Object.assign(window, { shellMarker: 123 }));
   const nav = page.getByRole("navigation", { name: "Music navigation" });
-  await expect(nav.getByRole("link")).toHaveCount(3);
+  await expect(nav.getByRole("link")).toHaveCount(4);
   await expect(page.locator("[data-site-header]")).toHaveCount(0);
   await expect(page.locator(".music-offline output")).toHaveText(
     "Available offline",
@@ -23,6 +23,7 @@ test("music navigation stays in-app, settings are compact and theme survives nav
   await expect(page.locator(".music-offline output")).not.toBeVisible();
   for (const [name, path] of [
     ["Songs", "/music/songs/"],
+    ["Piano", "/music/piano/"],
     ["Fretboard", "/music/fretboard/"],
     ["Chords", "/music/chords/"],
   ]) {

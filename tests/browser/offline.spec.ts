@@ -115,6 +115,9 @@ test("offline updates wait for approval and failed downloads preserve the workin
     const context = page.context();
     await page.close();
     const cold = await context.newPage();
+    await cold.goto(`http://127.0.0.1:${address.port}/music/piano/`);
+    await cold.getByRole("button", { name: "Flashcards" }).click();
+    await expect(cold.getByRole("button", { name: "Reveal" })).toBeVisible();
     for (const song of SONGS) {
       await cold.goto(
         `http://127.0.0.1:${address.port}/music/songs/${song.id}/`,
