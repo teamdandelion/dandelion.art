@@ -304,7 +304,8 @@ export default function Piano() {
             ))}
           </div>
           <div className="pr-panel">
-            <div className="pr-row">
+            <div className="pr-row pr-measure">
+              {guides[2] && <h2>{chord}</h2>}
               <button
                 type="button"
                 aria-label="Previous measure"
@@ -333,7 +334,6 @@ export default function Piano() {
                 →
               </button>
             </div>
-            {guides[2] && <h2>{chord}</h2>}
             <GrandStaff
               bar={bar}
               beat={beat}
