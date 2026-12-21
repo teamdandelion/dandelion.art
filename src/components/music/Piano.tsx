@@ -201,14 +201,14 @@ export default function Piano() {
   const audio = useRef<AudioContext | null>(null);
   const bar = Math.floor(tick / 3),
     beat = tick % 3;
-  const { chord, beats, active } = measure(bar);
-  const current = beats[beat];
+  const { active } = measure(bar);
+
   const notes = active(beat);
-  function unlock() {
+  const unlock = useCallback(() => {
     if (!window.AudioContext) return;
     audio.current ??= new AudioContext();
     void audio.current.resume();
-  }
+  }, []);
   const sound = useCallback((ns: number[], seconds = 1.6) => {
     const ctx = audio.current;
     if (!ctx) return;
@@ -246,15 +246,41 @@ export default function Piano() {
     }, ms);
     return () => clearTimeout(id);
   }, [playing, tick, tempo, sound]);
-  function stop() {
+  const stop = useCallback(() => {
     setPlaying(false);
     void audio.current?.close();
     audio.current = null;
-  }
-  function jump(i: number) {
-    stop();
-    setTick(i * 3);
-  }
+  }, []);
+  const [count, setCount] = useState(2);
+  const score = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const wide = matchMedia("(min-width: 720px)");
+    const resize = () => setCount(wide.matches ? 4 : 2);
+    resize();
+    wide.addEventListener("change", resize);
+    return () => wide.removeEventListener("change", resize);
+  }, []);
+  const row = Math.floor(bar / count);
+  const reveal = useCallback((index: number) => {
+    score.current?.children[index]?.scrollIntoView({
+      block: "nearest",
+      behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
+        ? "instant"
+        : "smooth",
+    });
+  }, []);
+  useEffect(() => {
+    if (playing) reveal(row);
+  }, [playing, row, reveal]);
+  const selectBeat = useCallback(
+    (t: number) => {
+      stop();
+      setTick(t);
+      unlock();
+      sound(measure(Math.floor(t / 3)).active(t % 3));
+    },
+    [sound, stop, unlock],
+  );
   return (
     <article className="piano-read">
       <div className="pr-row">
@@ -287,7 +313,12 @@ export default function Piano() {
         <>
           <header>
             <h1>Gymnopédie No. 1</h1>
-            <p>Erik Satie · D major · 3/4</p>
+            <p>
+              Erik Satie · D major ·{" "}
+              <a href="https://www.ibiblio.org/mutopia/ftp/SatieE/gymnopedie_1/gymnopedie_1-a4.pdf">
+                Full score ↗
+              </a>
+            </p>
           </header>
           <div className="pr-row">
             {["Landmarks", "Notes", "Chords"].map((v, i) => (
@@ -303,21 +334,32 @@ export default function Piano() {
               </button>
             ))}
           </div>
-          <div className="pr-panel">
-            <div className="pr-row pr-measure">
-              {guides[2] && <h2>{chord}</h2>}
-              <button
-                type="button"
-                aria-label="Previous measure"
-                disabled={!bar}
-                onClick={() => jump(bar - 1)}
-              >
-                ←
-              </button>
+          <div ref={score} className="pr-systems">
+            {Array.from({ length: Math.ceil(bars.length / count) }, (_, i) => (
+              <GrandStaff
+                key={bars[i * count][0] + i * count}
+                first={i * count}
+                count={count}
+                selected={i === row ? tick - i * count * 3 : -1}
+                guide={guides[0]}
+                names={guides[1]}
+                chords={guides[2]}
+                onBeat={selectBeat}
+              />
+            ))}
+          </div>
+          <div className="pr-dock">
+            <Keys notes={notes} />
+            <div className="pr-row">
               <select
                 aria-label="Measure"
                 value={bar}
-                onChange={(e) => jump(Number(e.target.value))}
+                onChange={(e) => {
+                  const i = Number(e.target.value);
+                  stop();
+                  setTick(i * 3);
+                  reveal(Math.floor(i / count));
+                }}
               >
                 {bars.map((m, i) => (
                   <option key={`bar-${i + 1}-${m[0]}`} value={i}>
@@ -327,85 +369,34 @@ export default function Piano() {
               </select>
               <button
                 type="button"
-                aria-label="Next measure"
-                disabled={bar === bars.length - 1}
-                onClick={() => jump(bar + 1)}
-              >
-                →
-              </button>
-            </div>
-            <GrandStaff
-              bar={bar}
-              beat={beat}
-              guide={guides[0]}
-              names={guides[1]}
-            />
-            <div className="pr-row">
-              {beats.map((b, i) => (
-                <button
-                  key={`beat-${i + 1}-${b.left}`}
-                  type="button"
-                  aria-pressed={beat === i}
-                  onClick={() => {
-                    stop();
-                    setTick(bar * 3 + i);
+                className="pr-play"
+                onClick={() => {
+                  if (playing) stop();
+                  else {
                     unlock();
-                    sound(active(i));
-                  }}
-                >
-                  Beat {i + 1}
-                </button>
-              ))}
+                    resumeAt.current = tick;
+                    setPlaying(true);
+                  }
+                }}
+              >
+                {playing ? "Ⅱ Pause" : "▶ Play"}
+              </button>
+              <select
+                aria-label="Tempo"
+                value={tempo}
+                onChange={(e) => {
+                  stop();
+                  setTempo(Number(e.target.value));
+                }}
+              >
+                {[35, 50, 60, 70].map((n) => (
+                  <option key={n} value={n}>
+                    {n} bpm
+                  </option>
+                ))}
+              </select>
             </div>
-            <Keys notes={notes} />
           </div>
-          <div className="pr-row">
-            <button
-              type="button"
-              className="pr-play"
-              onClick={() => {
-                if (playing) stop();
-                else {
-                  unlock();
-                  resumeAt.current = tick;
-                  setPlaying(true);
-                }
-              }}
-            >
-              {playing ? "Ⅱ Pause" : "▶ Play"}
-            </button>
-            <select
-              aria-label="Tempo"
-              value={tempo}
-              onChange={(e) => {
-                stop();
-                setTempo(Number(e.target.value));
-              }}
-            >
-              {[35, 50, 60, 70].map((n) => (
-                <option key={n} value={n}>
-                  {n} bpm
-                </option>
-              ))}
-            </select>
-          </div>
-          <p>
-            {current.hold
-              ? "Tie · keep holding the melody. "
-              : !notes.length
-                ? "Hold through this beat. "
-                : ""}
-            {bar < 16
-              ? "Beat 1 plays the bass. On beat 2, jump to the chord. Keep F♯ on top."
-              : "Read the highlighted beat from the bottom up."}
-          </p>
-          <p>
-            Practice reduction · repeats written out · keyboard shows each
-            beat’s notes.{" "}
-            <a href="https://www.ibiblio.org/mutopia/ftp/SatieE/gymnopedie_1/gymnopedie_1-a4.pdf">
-              Full score ↗
-            </a>
-          </p>
         </>
       )}
     </article>

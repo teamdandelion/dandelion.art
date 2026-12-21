@@ -3,8 +3,8 @@ import { bars, deck, measure } from "../../src/lib/music/satie";
 
 test("engraved measures fit on phones with either theme", async ({ page }) => {
   await page.goto("/music/piano/");
-  const panel = page.locator(".pr-panel");
-  await expect(page.locator(".pr-score")).toBeVisible();
+  await expect(page.locator(".pr-system")).toHaveCount(39);
+  await expect(page.locator(".pr-beats button")).toHaveCount(234);
   for (const bar of [1, 2, 5, 22, 25, 37, 38, 78]) {
     await page.setViewportSize({ width: bar === 25 ? 320 : 393, height: 852 });
     await page.evaluate(
@@ -16,17 +16,31 @@ test("engraved measures fit on phones with either theme", async ({ page }) => {
     await page
       .getByRole("combobox", { name: "Measure" })
       .selectOption(String(bar - 1));
-    await expect(
-      page.getByRole("img", { name: new RegExp(`^Measure ${bar},`) }),
-    ).toBeVisible();
+    const panel = page.locator(".pr-system").nth(Math.floor((bar - 1) / 2));
+    await expect(panel.locator("button")).toHaveCount(6);
+    await expect(panel.locator("[aria-pressed=true]")).toBeInViewport();
     expect(
-      await panel.locator(".pr-measure").evaluate((el) => el.clientHeight),
-    ).toBeLessThan(60);
+      await panel.locator("svg").evaluate((svg) => {
+        const bounds = svg.getBoundingClientRect();
+        return [...svg.querySelectorAll("tspan")].every((t) => {
+          const box = t.getBoundingClientRect();
+          return box.top >= bounds.top && box.bottom <= bounds.bottom;
+        });
+      }),
+    ).toBe(true);
     expect(await panel.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(
       true,
     );
     await panel.screenshot({ path: `/tmp/study-bar-${bar}.png` });
   }
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await expect(page.locator(".pr-system")).toHaveCount(20);
+  await expect(
+    page.locator(".pr-system").first().locator("button"),
+  ).toHaveCount(12);
+  await expect(page.locator(".pr-system").last().locator("button")).toHaveCount(
+    6,
+  );
 });
 
 test("Satie has both endings and correct held pitches", () => {
@@ -43,18 +57,18 @@ test("piano practice and cards work on mobile", async ({ page }) => {
   await page.goto("/music/piano/");
   const button = (name: string) =>
     page.getByRole("button", { name, exact: true });
-  await expect(page.getByText("Gmaj7", { exact: true })).toBeVisible();
-  await button("Beat 2").click();
+  await expect(page.getByText("Gmaj7", { exact: true }).first()).toBeVisible();
+  await button("Bar 1, beat 2").click();
   await expect(
     page.getByRole("img", { name: "G2, B3, D4, F♯4" }),
   ).toBeVisible();
   await page.screenshot({ path: "/tmp/pianoread.png" });
-  await button("Next measure").click();
-  await expect(page.getByText("Dmaj7", { exact: true })).toBeVisible();
+  await button("Bar 2, beat 1").click();
+  await expect(page.getByText("Dmaj7", { exact: true }).first()).toBeVisible();
   await button("Notes").click();
-  await expect(page.getByText("A3 C♯4 F♯4")).toHaveCount(0);
+  await expect(page.locator(".pr-score tspan")).toHaveCount(0);
   await button("▶ Play").click();
-  await expect(button("Beat 2")).toHaveAttribute("aria-pressed", "true");
+  await expect(button("Bar 2, beat 2")).toHaveAttribute("aria-pressed", "true");
   await button("Ⅱ Pause").click();
   await button("Flashcards").click();
   await button("B · D · F♯").click();
