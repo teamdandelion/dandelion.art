@@ -1,0 +1,77 @@
+.piano-read {
+  max-width: 560px;
+  margin: auto;
+  text-align: center;
+  color: var(--site-text);
+}
+.piano-read h1,
+.piano-read h2 {
+  font:
+    400 clamp(1.65rem, 6vw, 2.3rem) / 1.2 Georgia,
+    serif;
+}
+.piano-read h2 {
+  font-size: 1.5rem;
+  color: var(--site-accent);
+}
+.piano-read p {
+  font-size: 0.9rem;
+  color: var(--site-muted);
+  margin: 0.5rem auto;
+  max-width: 42ch;
+}
+.piano-read a {
+  text-decoration: underline;
+  color: var(--site-accent);
+}
+.pr-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  margin: 10px auto;
+}
+.pr-row button,
+.pr-row select {
+  color: inherit;
+  background: var(--site-surface);
+  border: 1px solid var(--site-border);
+  border-radius: 9px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 4px 10px;
+  cursor: pointer;
+}
+.pr-row button[aria-pressed="true"],
+.pr-row .pr-play {
+  color: var(--site-surface);
+  background: var(--site-accent);
+}
+.pr-row button:disabled:not([aria-pressed="true"]) {
+  opacity: 0.6;
+}
+.pr-panel {
+  background: var(--site-surface);
+  border: 1px solid var(--site-border);
+  border-radius: 16px;
+  padding: 1px 8px 12px;
+}
+.pr-panel svg {
+  display: block;
+  fill: currentColor;
+  width: 100%;
+  max-width: 365px;
+  margin: 0 auto;
+}
+.pr-panel svg:last-child {
+  margin-top: 10px;
+  max-width: 430px;
+}
+@media (max-width: 370px) {
+  .pr-row button,
+  .pr-row select {
+    font-size: 14px;
+    padding-inline: 6px;
+  }
+}
