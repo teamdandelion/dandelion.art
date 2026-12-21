@@ -2,7 +2,7 @@ import { createServer } from "node:http";
 import { expect, test } from "@playwright/test";
 import { SONGS } from "../../src/lib/music/songs";
 
-test("offline updates wait for approval and failed downloads preserve the working app", async ({
+test("offline updates reload automatically and failed downloads preserve the working app", async ({
   page,
   browserName,
 }) => {
@@ -60,27 +60,41 @@ test("offline updates wait for approval and failed downloads preserve the workin
       Object.assign(window, { updateMarker: true });
     });
     revision = "second";
-    await page.evaluate(async () =>
-      (await navigator.serviceWorker.ready).update(),
-    );
-    const update = page.getByRole("button", {
-      name: "Update available · reload",
-    });
-    await expect(
-      page.getByRole("status", { name: "Music settings needs attention" }),
-    ).toBeVisible();
-    await page.getByRole("button", { name: /^Music settings:/ }).click();
-    await expect(update).toBeVisible();
-    expect(await page.evaluate(() => Reflect.get(window, "updateMarker"))).toBe(
-      true,
-    );
-    await Promise.all([page.waitForEvent("domcontentloaded"), update.click()]);
+    await Promise.all([
+      page.waitForEvent("domcontentloaded"),
+      page.evaluate(() => window.dispatchEvent(new Event("online"))),
+    ]);
     await expect(page.locator(".music-offline output")).toHaveText(
       "Available offline",
     );
     await expect
       .poll(() => page.evaluate(() => Reflect.get(window, "updateMarker")))
       .toBeUndefined();
+    await page.getByRole("link", { name: "Piano", exact: true }).click();
+    await page.locator(".pr-play").click();
+    revision = "third";
+    await page.evaluate(
+      () =>
+        new Promise<void>((resolve) => {
+          navigator.serviceWorker.addEventListener(
+            "controllerchange",
+            () => resolve(),
+            { once: true },
+          );
+          document.dispatchEvent(new Event("visibilitychange"));
+        }),
+    );
+    await expect(page.locator(".pr-play")).toHaveText("Ⅱ Pause");
+    await Promise.all([
+      page.waitForEvent("domcontentloaded"),
+      page.locator(".pr-play").click(),
+    ]);
+    await expect(page.locator(".pr-play")).toHaveText("▶ Play");
+    await page
+      .getByRole("navigation", { name: "Music navigation" })
+      .getByRole("link", { name: "Chords" })
+      .click();
+    await expect(page.locator(".vw-diagram").first()).toBeVisible();
     revision = "broken";
     broken = true;
     await page.evaluate(async () => {
@@ -99,9 +113,11 @@ test("offline updates wait for approval and failed downloads preserve the workin
         void reg.update();
       });
     });
-    await expect(update).not.toBeVisible();
+    await expect(page.locator(".music-offline output")).toHaveText(
+      "Available offline",
+    );
     const names = await page.evaluate(() => caches.keys());
-    expect(names).toContain("dandelion-music-second");
+    expect(names).toContain("dandelion-music-third");
     expect(names).not.toContain("dandelion-music-broken");
     // Playwright 1.63 WebKit offline emulation rejects even literal worker
     // responses (#42775). Stop the origin instead to test real cache-only use.
