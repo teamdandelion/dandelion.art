@@ -137,6 +137,7 @@ function Practice({
       <div className="song-practice-controls">
         <button
           className="song-scroll-toggle"
+          data-music-playing={scrolling}
           type="button"
           aria-label={scrolling ? "Pause autoscroll" : "Start autoscroll"}
           aria-pressed={scrolling}

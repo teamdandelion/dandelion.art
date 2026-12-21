@@ -7,11 +7,14 @@ self.addEventListener("install", (event) => {
     (async () => {
       const cache = await caches.open(CACHE);
       try {
-        await cache.addAll(FILES);
+        await cache.addAll(
+          FILES.map((url) => new Request(url, { cache: "reload" })),
+        );
       } catch (error) {
         await caches.delete(CACHE);
         throw error;
       }
+      await self.skipWaiting();
     })(),
   );
 });
@@ -26,9 +29,6 @@ self.addEventListener("activate", (event) => {
       await self.clients.claim();
     })(),
   );
-});
-self.addEventListener("message", (event) => {
-  if (event.data === "APPLY_UPDATE") self.skipWaiting();
 });
 self.addEventListener("fetch", (event) => {
   const url = new URL(event.request.url);

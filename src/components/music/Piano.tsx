@@ -370,6 +370,7 @@ export default function Piano() {
               <button
                 type="button"
                 className="pr-play"
+                data-music-playing={playing}
                 onClick={() => {
                   if (playing) stop();
                   else {
