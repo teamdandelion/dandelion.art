@@ -5,7 +5,7 @@ import {
   pitchClassNumber,
 } from "../../lib/music";
 import { parseChordSelection } from "../../lib/music/analysis";
-import { type Song, songChords } from "../../lib/music/song";
+import { type Song, songChords, transposeSong } from "../../lib/music/song";
 import { chordHref } from "../../lib/music/voicing-link";
 import { searchVoicings } from "../../lib/music/voicing-search";
 import { useMusicPreferences } from "./MusicSettings";
@@ -23,12 +23,16 @@ import { rememberSong } from "../../lib/music/song-recents";
 function Practice({
   song,
   instrument,
+  steps,
+  setScrolling,
 }: {
+  setScrolling: (enabled: boolean) => void;
+  steps: number;
   song: Song;
   instrument: FrettedInstrument;
 }) {
   const symbols = useMemo(() => songChords(song), [song]);
-  const storageKey = `music.song-shapes.v1:${song.id}:${instrument.id}`;
+  const storageKey = `music.song-shapes.v1:${song.id}:${instrument.id}${steps ? `:${steps}` : ""}`;
   const [choices, setChoices] = useState<Record<string, string>>(() => {
     try {
       const saved: unknown = JSON.parse(
@@ -50,8 +54,6 @@ function Practice({
   const [preview, setPreview] = useState<string | null>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   const trigger = useRef<HTMLButtonElement | null>(null);
-  const [speed, setSpeed] = useState(12);
-  const { scrolling, setScrolling, skip } = useSongScroll(speed);
   const shapes = useMemo(
     () =>
       Object.fromEntries(
@@ -134,57 +136,6 @@ function Practice({
   const previewVoicing = preview ? selectedVoicing(preview) : null;
   return (
     <>
-      <div className="song-practice-controls">
-        <button
-          className="song-scroll-toggle"
-          data-music-playing={scrolling}
-          type="button"
-          aria-label={scrolling ? "Pause autoscroll" : "Start autoscroll"}
-          aria-pressed={scrolling}
-          onClick={() => setScrolling(!scrolling)}
-        >
-          <span aria-hidden="true">{scrolling ? "Ⅱ" : "▶"}</span>
-        </button>
-        <fieldset className="song-speed" aria-label="Scroll speed">
-          <button
-            type="button"
-            aria-label="Slower autoscroll"
-            disabled={speed === 4}
-            onClick={() => setSpeed((value) => Math.max(4, value - 2))}
-          >
-            −
-          </button>
-          <output aria-live="polite" aria-label="Scroll speed level">
-            {speed / 2}
-          </output>
-          <button
-            type="button"
-            aria-label="Faster autoscroll"
-            disabled={speed === 60}
-            onClick={() => setSpeed((value) => Math.min(60, value + 2))}
-          >
-            +
-          </button>
-        </fieldset>
-        <fieldset className="song-page-skips" aria-label="Adjust song position">
-          <button
-            type="button"
-            aria-label="Back half a page"
-            title="Back half a page"
-            onClick={() => skip(-1)}
-          >
-            ↑
-          </button>
-          <button
-            type="button"
-            aria-label="Forward half a page"
-            title="Forward half a page"
-            onClick={() => skip(1)}
-          >
-            ↓
-          </button>
-        </fieldset>
-      </div>
       <details className="song-voicings">
         <summary>Voicings · {symbols.join(" · ")}</summary>
         <div className="song-shapes">
@@ -266,6 +217,181 @@ function Practice({
   );
 }
 
+function useSetting(
+  key: string,
+  initial: number,
+  min: number,
+  max: number,
+  step: number,
+) {
+  const [value, setValue] = useState(() => {
+    try {
+      const saved = Number(localStorage.getItem(key) ?? initial);
+      if (
+        Number.isInteger(saved) &&
+        saved >= min &&
+        saved <= max &&
+        saved % step === 0
+      )
+        return saved;
+    } catch {
+      /* Storage may be blocked. */
+    }
+    return initial;
+  });
+  function change(next: number) {
+    setValue(next);
+    try {
+      localStorage.setItem(key, String(next));
+    } catch {
+      /* Session only. */
+    }
+  }
+  return { value, initial, min, max, step, change };
+}
+
+function Adjustment({
+  label,
+  setting,
+  display,
+  less,
+  more,
+}: {
+  label: string;
+  setting: ReturnType<typeof useSetting>;
+  display: string;
+  less: string;
+  more: string;
+}) {
+  const { value, initial, min, max, step, change } = setting;
+  return (
+    <fieldset>
+      <legend>{label}</legend>
+      <div>
+        <button
+          type="button"
+          aria-label={less}
+          disabled={value <= min}
+          onClick={() => change(value - step)}
+        >
+          −
+        </button>
+        <button
+          type="button"
+          aria-label={`Reset ${label.toLowerCase()}, currently ${display}`}
+          disabled={value === initial}
+          onClick={() => change(initial)}
+        >
+          {display}
+        </button>
+        <button
+          type="button"
+          aria-label={more}
+          disabled={value >= max}
+          onClick={() => change(value + step)}
+        >
+          +
+        </button>
+      </div>
+    </fieldset>
+  );
+}
+
+function SongChart({
+  song,
+  instrument,
+}: {
+  song: Song;
+  instrument: FrettedInstrument;
+}) {
+  const [speed, setSpeed] = useState(12);
+  const { scrolling, setScrolling, skip } = useSongScroll(speed);
+  const transpose = useSetting(`music.transpose:${song.id}`, 0, -6, 6, 1);
+  const zoom = useSetting("music.song-zoom", 100, 80, 180, 10);
+  const steps = transpose.value;
+  const chart = useMemo(() => transposeSong(song, steps), [song, steps]);
+  return (
+    <>
+      <div className="song-practice-controls">
+        <button
+          className="song-scroll-toggle"
+          data-music-playing={scrolling}
+          type="button"
+          aria-label={scrolling ? "Pause autoscroll" : "Start autoscroll"}
+          aria-pressed={scrolling}
+          onClick={() => setScrolling(!scrolling)}
+        >
+          <span aria-hidden="true">{scrolling ? "Ⅱ" : "▶"}</span>
+        </button>
+        <fieldset className="song-speed" aria-label="Scroll speed">
+          <button
+            type="button"
+            aria-label="Slower autoscroll"
+            disabled={speed === 4}
+            onClick={() => setSpeed((value) => Math.max(4, value - 2))}
+          >
+            −
+          </button>
+          <output aria-live="polite" aria-label="Scroll speed level">
+            {speed / 2}
+          </output>
+          <button
+            type="button"
+            aria-label="Faster autoscroll"
+            disabled={speed === 60}
+            onClick={() => setSpeed((value) => Math.min(60, value + 2))}
+          >
+            +
+          </button>
+        </fieldset>
+        <fieldset className="song-page-skips" aria-label="Adjust song position">
+          <button
+            type="button"
+            aria-label="Back half a page"
+            title="Back half a page"
+            onClick={() => skip(-1)}
+          >
+            ↑
+          </button>
+          <button
+            type="button"
+            aria-label="Forward half a page"
+            title="Forward half a page"
+            onClick={() => skip(1)}
+          >
+            ↓
+          </button>
+        </fieldset>
+      </div>
+      <div className="song-adjustments">
+        <Adjustment
+          label="Transpose"
+          setting={transpose}
+          display={steps > 0 ? `+${steps}` : String(steps)}
+          less="Transpose down one half step"
+          more="Transpose up one half step"
+        />
+        <Adjustment
+          label="Zoom"
+          setting={zoom}
+          display={`${zoom.value}%`}
+          less="Zoom out"
+          more="Zoom in"
+        />
+      </div>
+      <div style={{ "--song-scale": zoom.value / 100 } as React.CSSProperties}>
+        <Practice
+          key={`${instrument.id}:${steps}`}
+          song={chart}
+          instrument={instrument}
+          steps={steps}
+          setScrolling={setScrolling}
+        />
+      </div>
+    </>
+  );
+}
+
 export default function SongPractice({ song }: { song: Song }) {
   const { ready, instrument, update, keepScreenAwake } = useMusicPreferences();
   useScreenAwake(ready && keepScreenAwake);
@@ -299,11 +425,7 @@ export default function SongPractice({ song }: { song: Song }) {
         </label>
       </header>
       {ready ? (
-        <Practice
-          key={`${song.id}:${instrument.id}`}
-          song={song}
-          instrument={instrument}
-        />
+        <SongChart key={song.id} song={song} instrument={instrument} />
       ) : (
         <p>Loading your instrument…</p>
       )}

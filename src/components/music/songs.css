@@ -96,6 +96,46 @@
 .song-page {
   padding-bottom: calc(160px + env(safe-area-inset-bottom, 0px));
 }
+.song-adjustments {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.song-adjustments legend {
+  font-size: 0.85rem;
+  color: var(--site-muted);
+  margin-bottom: 4px;
+}
+.song-adjustments fieldset {
+  min-width: 0;
+  flex: 1 1 136px;
+  max-width: 170px;
+}
+.song-adjustments div {
+  display: grid;
+  grid-template-columns: 44px 1fr 44px;
+  border: 1px solid var(--site-border);
+  border-radius: 8px;
+  background: var(--site-surface);
+}
+.song-adjustments button {
+  min-height: 44px;
+  touch-action: manipulation;
+  font-size: 21px;
+  color: var(--site-accent);
+  padding: 0;
+  cursor: pointer;
+}
+.song-adjustments button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.song-adjustments button:nth-child(2) {
+  color: var(--site-text);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  opacity: 1;
+}
 .song-voicings {
   margin: 1rem 0;
 }
@@ -142,7 +182,7 @@
   row-gap: 0.35rem;
   padding-bottom: 0.65rem;
   font:
-    16px / 1.55 ui-monospace,
+    calc(var(--song-base, 16px) * var(--song-scale, 1)) / 1.55 ui-monospace,
     SFMono-Regular,
     Menlo,
     Consolas,
@@ -164,7 +204,7 @@
   max-width: 100%;
 }
 .song-chord-space {
-  height: 32px;
+  height: max(32px, 1.55em);
 }
 .song-instrumental {
   min-width: max-content;
@@ -259,13 +299,14 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .song-line {
-    font-size: clamp(12px, 3.3vw, 16px);
+    --song-base: clamp(12px, 3.3vw, 16px);
   }
   .song-practice-controls {
     font-size: 0.85rem;
   }
 }
 @media print {
+  .song-adjustments,
   .song-page-skips,
   .song-practice-controls,
   .song-instrument,

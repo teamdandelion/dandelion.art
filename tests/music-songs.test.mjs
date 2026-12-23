@@ -7,7 +7,7 @@ import {
   INSTRUMENTS,
   pitchClassNumber,
 } from "../src/lib/music/index.ts";
-import { songChords } from "../src/lib/music/song.ts";
+import { songChords, transposeSong } from "../src/lib/music/song.ts";
 import { lyricWords } from "../src/lib/music/song-layout.ts";
 import { SONGS } from "../src/lib/music/songs.ts";
 import { searchVoicings } from "../src/lib/music/voicing-search.ts";
@@ -304,6 +304,31 @@ test("song voicings are available on every instrument and preserve slash bass", 
             pitchClassNumber(bassPitch(shape.voicing).note),
             pitchClassNumber(selection.bass),
           );
+    }
+  }
+});
+
+test("transpose preserves every chord quality and shifts both root and bass", () => {
+  for (const song of SONGS) {
+    assert.equal(transposeSong(song, 0), song);
+    for (let steps = -6; steps <= 6; steps++) {
+      const shifted = songChords(transposeSong(song, steps));
+      songChords(song).forEach((symbol, i) => {
+        const a = parseChordSelection(symbol);
+        const b = parseChordSelection(shifted[i]);
+        assert.equal(b.chord.quality, a.chord.quality);
+        for (const [before, after] of [
+          [a.chord.root, b.chord.root],
+          [a.bass, b.bass],
+        ]) {
+          if (before)
+            assert.equal(
+              pitchClassNumber(after),
+              (pitchClassNumber(before) + 12 + steps) % 12,
+            );
+          else assert.equal(after, undefined);
+        }
+      });
     }
   }
 });

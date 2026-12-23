@@ -376,3 +376,40 @@ test("songs cold-open offline and autoscroll continues after manual correction",
     song.getByRole("dialog", { name: "C voicing", exact: true }),
   ).toBeVisible();
 });
+
+test("transpose and zoom update the song and remember preferences", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 393, height: 852 });
+  await page.goto("/music/songs/ocean-eyes/");
+  const button = (name: string) =>
+    page.getByRole("button", { name, exact: true }).first();
+  const size = () =>
+    page
+      .locator(".song-line")
+      .first()
+      .evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
+  await button("Transpose up one half step").click();
+  await expect(button("Show A♭/C voicing")).toBeVisible();
+  const original = await size();
+  await button("Zoom in").click();
+  expect(await size()).toBeGreaterThan(original);
+  await page.screenshot({ path: "/tmp/song-adjustments.png" });
+  await page.reload();
+  await button("Show A♭/C voicing").click();
+  await expect(
+    page.getByRole("dialog", { name: "A♭/C voicing" }),
+  ).toBeVisible();
+  await button("Close chord voicing").click();
+  await button("Reset transpose, currently +1").click();
+  await expect(button("Show G/B voicing")).toBeVisible();
+  await button("Zoom out").click();
+  expect(await size()).toBe(original);
+  await button("Transpose down one half step").click();
+  await expect(button("Show G♭/B♭ voicing")).toBeVisible();
+  for (let i = 0; i < 8; i++) await button("Zoom in").click();
+  await page.setViewportSize({ width: 320, height: 700 });
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+  ).toBeLessThanOrEqual(320);
+});
