@@ -305,14 +305,14 @@ function SongChart({
   instrument: FrettedInstrument;
 }) {
   const [speed, setSpeed] = useState(12);
-  const { scrolling, setScrolling, skip } = useSongScroll(speed);
+  const { controls, scrolling, setScrolling, skip } = useSongScroll(speed);
   const transpose = useSetting(`music.transpose:${song.id}`, 0, -6, 6, 1);
   const zoom = useSetting("music.song-zoom", 100, 80, 180, 10);
   const steps = transpose.value;
   const chart = useMemo(() => transposeSong(song, steps), [song, steps]);
   return (
     <>
-      <div className="song-practice-controls">
+      <div ref={controls} className="song-practice-controls">
         <button
           className="song-scroll-toggle"
           data-music-playing={scrolling}

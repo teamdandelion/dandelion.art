@@ -188,3 +188,42 @@ test("landscape keeps lyrics and skip controls inside simulated notch insets", a
   );
   await page.screenshot({ path: "/tmp/song-landscape-safe.png" });
 });
+
+test("song controls follow Safari's visible area as the toolbar retracts", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 393, height: 852 });
+  await page.goto("/music/songs/count-on-me/");
+  const controls = page.locator(".song-practice-controls");
+  await expect(controls).toBeVisible();
+  for (const height of [663, 852, 730]) {
+    await page.evaluate((h) => {
+      const viewport = window.visualViewport;
+      if (!viewport) throw new Error("No visual viewport");
+      Object.defineProperty(viewport, "height", {
+        configurable: true,
+        value: h,
+      });
+      window.scrollBy(0, 120);
+      viewport.dispatchEvent(new Event("resize"));
+    }, height);
+    await expect
+      .poll(
+        () =>
+          controls.evaluate((el) =>
+            Math.round(el.getBoundingClientRect().bottom),
+          ),
+        { timeout: 2000 },
+      )
+      .toBe(height - 12);
+  }
+  await page.getByRole("button", { name: "Zoom in", exact: true }).click();
+  await page.getByRole("button", { name: "Start autoscroll" }).click();
+  const before = await page.evaluate(() => scrollY);
+  await expect
+    .poll(() => page.evaluate(() => scrollY))
+    .toBeGreaterThan(before + 5);
+  await expect(
+    page.getByRole("button", { name: "Pause autoscroll" }),
+  ).toBeInViewport();
+});

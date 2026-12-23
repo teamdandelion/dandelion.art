@@ -3,6 +3,32 @@ import { SongScroll } from "../../lib/music/song-scroll";
 
 /** DOM adapter: input and animation lifecycle only; motion lives in SongScroll. */
 export function useSongScroll(speed: number) {
+  const controls = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const viewport = window.visualViewport;
+    const panel = controls.current;
+    if (!viewport || !panel) return;
+    // Safari can leave bottom-fixed elements at the old toolbar height.
+    // Anchor from the top using the visible region, independent of playback.
+    const align = () => {
+      if (viewport.height > 0)
+        panel.style.setProperty(
+          "--song-viewport-bottom",
+          `${viewport.offsetTop + viewport.height}px`,
+        );
+    };
+    align();
+    viewport.addEventListener("resize", align);
+    viewport.addEventListener("scroll", align);
+    window.addEventListener("resize", align);
+    window.addEventListener("pageshow", align);
+    return () => {
+      viewport.removeEventListener("resize", align);
+      viewport.removeEventListener("scroll", align);
+      window.removeEventListener("resize", align);
+      window.removeEventListener("pageshow", align);
+    };
+  }, []);
   const model = useRef(new SongScroll());
   const wake = useRef(() => {});
   const [scrolling, updateScrolling] = useState(false);
@@ -33,7 +59,11 @@ export function useSongScroll(speed: number) {
       motion.observe(now, window.scrollY);
       const position = motion.advance(now, root.scrollHeight - innerHeight);
       if (position !== null)
-        window.scrollTo({ top: position, behavior: "auto" });
+        // WebKit truncates fractional offsets. Land the final skip on the nearest pixel.
+        window.scrollTo({
+          top: motion.active ? position : Math.round(position),
+          behavior: "auto",
+        });
       updateScrolling(motion.running);
       if (motion.active) frame = requestAnimationFrame(tick);
       else restore();
@@ -104,6 +134,7 @@ export function useSongScroll(speed: number) {
     };
   }, [setScrolling]);
   return {
+    controls,
     scrolling,
     setScrolling,
     skip: (direction: number) => {

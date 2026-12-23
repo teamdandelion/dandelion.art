@@ -51,7 +51,12 @@
 .song-practice-controls {
   position: fixed;
   right: calc(12px + env(safe-area-inset-right, 0px));
-  bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  top: calc(
+    var(--song-viewport-bottom, 100%) -
+    12px -
+    env(safe-area-inset-bottom, 0px)
+  );
+  transform: translateY(-100%);
   z-index: 6;
   display: grid;
   gap: 4px;
