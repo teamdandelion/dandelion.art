@@ -246,6 +246,14 @@ export default function ChordCheatSheet() {
                 }
                 const [nextMode, nextTonic] = value.split(":");
                 if (nextMode === "major" || nextMode === "natural-minor") {
+                  // Cancel any in-flight chapter jump before mounting the new key.
+                  if (location.hash.startsWith("#explore-"))
+                    history.replaceState(
+                      history.state,
+                      "",
+                      location.pathname + location.search,
+                    );
+                  window.scrollTo({ top: 0, behavior: "instant" });
                   update({ mode: nextMode, tonic: nextTonic });
                   setView("key");
                 }
