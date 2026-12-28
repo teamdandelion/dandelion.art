@@ -15,6 +15,7 @@ import {
   parseChordSelection,
   voicingSymbol,
 } from "../../lib/music/analysis";
+import { chart, chartShape } from "../../lib/music/chord-chart";
 import { KEY_ROOTS } from "../../lib/music/preferences";
 import { chordHref, parseVoicingLink } from "../../lib/music/voicing-link";
 import { searchVoicings } from "../../lib/music/voicing-search";
@@ -34,8 +35,26 @@ function Detail({
   instrument: FrettedInstrument;
   params: URLSearchParams;
 }) {
+  const chartSelection = useMemo(() => {
+    const fingers = params.get("fingers");
+    const link = parseVoicingLink(params);
+    if (!fingers || link?.instrument.id !== instrument.id) return;
+    return chart
+      .filter((entry) => entry.chord.id === chord.id)
+      .map((entry) => chartShape(entry, instrument))
+      .find(
+        (s) =>
+          s.frets.join() === link.frets.join() &&
+          s.fingers.map((f) => f ?? 0).join("") === fingers,
+      );
+  }, [params, instrument, chord]);
   const shapes = useMemo(() => {
     const found = searchVoicings(chord, instrument);
+    if (chartSelection)
+      return [
+        chartSelection,
+        ...found.filter((s) => s.frets.join() !== chartSelection.frets.join()),
+      ];
     const linked = parseVoicingLink(params);
     if (!linked || linked.instrument.id !== instrument.id) return found;
     try {
@@ -53,7 +72,7 @@ function Detail({
     } catch {
       return found;
     }
-  }, [chord, instrument, params]);
+  }, [chord, instrument, params, chartSelection]);
   const [index, setIndex] = useState(0);
   const [count, setCount] = useState(6);
   const selected = shapes[index];
@@ -80,9 +99,12 @@ function Detail({
       window.history.replaceState(
         window.history.state,
         "",
-        chordHref(instrument, selected.frets, chord.symbol),
+        chordHref(instrument, selected.frets, chord.symbol) +
+          (selected === chartSelection
+            ? `&fingers=${params.get("fingers")}`
+            : ""),
       );
-  }, [selected, chord, instrument]);
+  }, [selected, chord, instrument, chartSelection, params]);
   return (
     <>
       <header className="cd-heading">

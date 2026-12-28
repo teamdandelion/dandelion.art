@@ -23,6 +23,7 @@ import {
 import { KEY_ROOTS } from "../../lib/music/preferences";
 import { chordHref } from "../../lib/music/voicing-link";
 import { searchVoicings } from "../../lib/music/voicing-search";
+import ChordChart from "./ChordChart";
 import ChordExploration from "./ChordExploration";
 import ChordTheoryHelp from "./ChordTheoryHelp";
 import { useMusicPreferences } from "./MusicSettings";
@@ -122,7 +123,9 @@ function VoicingCard({ entry }: { entry: SheetEntry }) {
 export default function ChordCheatSheet() {
   const id = useId();
   const { tonic, mode, instrument, update, ready } = useMusicPreferences();
-  const [view, setView] = useState<"key" | "all">("key");
+  const [view, setView] = useState<"chart" | "key" | "all">("chart");
+  const [piano, setPiano] = useState(false);
+  const pianoChart = view === "chart" && piano;
   const [optionsOpen, setOptionsOpen] = useState(false);
   const [explore, setExplore] = useState(true);
   useEffect(() => {
@@ -130,7 +133,10 @@ export default function ChordCheatSheet() {
       "view",
     );
     if (requestedView === "all") setView("all");
-    if (requestedView === "reference") setExplore(false);
+    if (requestedView === "reference" || requestedView === "explore") {
+      setView("key");
+      setExplore(requestedView === "explore");
+    }
   }, []);
   const musicalKey = useMemo(
     () => ({ tonic: parseNote(tonic), mode }),
@@ -209,35 +215,51 @@ export default function ChordCheatSheet() {
           <h1 className="cs-title">
             <select
               aria-label="Instrument"
-              value={instrument.id}
+              value={pianoChart ? "piano" : instrument.id}
               style={{
-                width: `${(instrument.id === "baritone-dgbe" ? "Baritone uke" : instrument.name).length + 3}ch`,
+                width: pianoChart
+                  ? "9ch"
+                  : `${(instrument.id === "baritone-dgbe" ? "Baritone uke" : instrument.name).length + 3}ch`,
               }}
-              onChange={(event) => update({ instrumentId: event.target.value })}
+              onChange={(event) => {
+                const value = event.target.value;
+                setPiano(value === "piano");
+                if (value !== "piano") update({ instrumentId: value });
+              }}
             >
               {INSTRUMENTS.map((item) => (
                 <option key={item.id} value={item.id}>
                   {item.id === "baritone-dgbe" ? "Baritone uke" : item.name}
                 </option>
               ))}
+              {view === "chart" && <option value="piano">Piano</option>}
             </select>{" "}
             {view === "key" && <span className="cs-title-join">in the</span>}
             <select
               aria-label="Key"
-              value={view === "all" ? "all" : `${mode}:${tonic}`}
+              value={view !== "key" ? view : `${mode}:${tonic}`}
               onChange={(event) => {
                 const value = event.target.value;
-                if (value === "all") {
-                  setView("all");
+                if (value === "all" || value === "chart") {
+                  setView(value);
                   return;
                 }
                 const [nextMode, nextTonic] = value.split(":");
                 if (nextMode === "major" || nextMode === "natural-minor") {
+                  // Cancel any in-flight chapter jump before mounting the new key.
+                  if (location.hash.startsWith("#explore-"))
+                    history.replaceState(
+                      history.state,
+                      "",
+                      location.pathname + location.search,
+                    );
+                  window.scrollTo({ top: 0, behavior: "instant" });
                   update({ mode: nextMode, tonic: nextTonic });
                   setView("key");
                 }
               }}
             >
+              <option value="chart">Chart</option>
               {(["major", "natural-minor"] as const).map((keyMode) => (
                 <optgroup
                   key={keyMode}
@@ -255,6 +277,7 @@ export default function ChordCheatSheet() {
             </select>
           </h1>
           <button
+            hidden={view === "chart"}
             className="cs-settings-toggle"
             type="button"
             aria-label="Chords settings"
@@ -284,7 +307,11 @@ export default function ChordCheatSheet() {
           </button>
         </fieldset>
       )}
-      <div className="cs-options" id={`${id}-options`} hidden={!optionsOpen}>
+      <div
+        className="cs-options"
+        id={`${id}-options`}
+        hidden={!optionsOpen || view === "chart"}
+      >
         {explore && view === "key" && (
           <p>
             Family filters apply to Reference and All chords. Explore follows a
@@ -319,13 +346,15 @@ export default function ChordCheatSheet() {
       <output
         className="cs-status"
         aria-live="polite"
-        hidden={explore && view === "key"}
+        hidden={view === "chart" || (explore && view === "key")}
       >
         {view === "key"
           ? `${keyName}: ${rows.reduce((n, row) => n + row.entries.length, 0)} chords.`
           : `${dictionary.reduce((count, family) => count + family.entries.length, 0)} chords · 12 roots per family`}
       </output>
-      {view === "key" ? (
+      {view === "chart" ? (
+        <ChordChart instrument={pianoChart ? null : instrument} />
+      ) : view === "key" ? (
         explore ? (
           <ChordExploration
             renderCard={(entry) => <ChordCard entry={entry} />}

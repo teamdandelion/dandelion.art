@@ -18,16 +18,20 @@ function uniqueVoices(voicing: Voicing) {
 }
 
 export function PianoDiagram({
+  compact = false,
   voicing,
   chord,
 }: {
   voicing: Voicing;
   chord?: Chord;
+  compact?: boolean;
 }) {
   const titleId = useId();
   const pitches = voicing.voices.map((voice) => midi(voice.pitch));
   const low = Math.floor(Math.min(...pitches) / 12) * 12;
-  const high = Math.floor(Math.max(...pitches) / 12) * 12 + 11;
+  const high = compact
+    ? low + 23
+    : Math.floor(Math.max(...pitches) / 12) * 12 + 11;
   const whiteClasses = [0, 2, 4, 5, 7, 9, 11];
   const whites = Array.from(
     { length: high - low + 1 },
@@ -62,7 +66,7 @@ export function PianoDiagram({
     <svg
       viewBox={`0 0 ${width} 150`}
       className="ca-piano"
-      style={{ minWidth: whites.length * (keyWidth - 2) }}
+      style={{ minWidth: compact ? 0 : whites.length * (keyWidth - 2) }}
       role="img"
       aria-labelledby={titleId}
     >
@@ -83,7 +87,7 @@ export function PianoDiagram({
               rx="4"
               className={`ca-white-key${voice ? " ca-key-active" : ""}${root ? " ca-key-root" : ""}`}
             />
-            {(voice || n % 12 === 0) && (
+            {!compact && (voice || n % 12 === 0) && (
               <text
                 x={(index + 0.5) * keyWidth}
                 y="132"
@@ -112,7 +116,7 @@ export function PianoDiagram({
               rx="3"
               className={`ca-black-key${voice ? " ca-key-active" : ""}${root ? " ca-key-root" : ""}`}
             />
-            {voice && (
+            {!compact && voice && (
               <text
                 x={x}
                 y="73"

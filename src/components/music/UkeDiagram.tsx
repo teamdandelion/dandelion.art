@@ -128,6 +128,7 @@ export default function UkeDiagram({
           }
           y1={top + (barre.fret - start + 0.5) * fretHeight}
           y2={top + (barre.fret - start + 0.5) * fretHeight}
+          data-finger={barre.finger}
           className="ca-barre"
         />
       ))}
@@ -175,6 +176,7 @@ export default function UkeDiagram({
                   cx={x}
                   cy={top + (fret - start + 0.5) * fretHeight}
                   r="11"
+                  data-finger={fingering.fingers[index]}
                   className={`ca-finger${isRoot ? " ca-root" : ""}`}
                 />
                 {fingering.fingers[index] && (

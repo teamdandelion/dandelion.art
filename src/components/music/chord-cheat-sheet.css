@@ -714,3 +714,143 @@
   font-size: 0.8rem;
   min-width: 0;
 }
+
+.chord-sheet:has(.cs-chart) {
+  max-width: 1080px;
+}
+.cs-chart {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 12px;
+}
+.cs-chart .cs-chord {
+  padding: 0 0 5px;
+  max-width: none;
+}
+.cs-chart .vw-widget {
+  position: relative;
+  padding-top: 40px;
+}
+.cs-chart .vw-title {
+  position: absolute;
+  top: 0;
+  left: 9px;
+  line-height: 40px;
+  font-size: clamp(18px, 4.8vw, 23px);
+  margin: 0;
+}
+.cs-chart .vw-controls {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: block;
+  width: 38px;
+  margin: 0;
+}
+.cs-chart .vw-controls .vw-fretboard {
+  border: 0;
+  background: transparent;
+  height: 40px;
+}
+.cs-chart .vw-fretboard svg {
+  width: 16px;
+}
+.cs-chart .cs-chord .ca-uke-diagram {
+  width: 100%;
+  padding: 0;
+}
+.cs-chart [data-finger="1"] {
+  --finger: #54bce9;
+}
+.cs-chart [data-finger="2"] {
+  --finger: #ffc25c;
+}
+.cs-chart [data-finger="3"] {
+  --finger: #4acd89;
+}
+.cs-chart [data-finger="4"] {
+  --finger: #ff7777;
+}
+.cs-chart .ca-finger {
+  fill: var(--finger);
+  stroke: var(--finger);
+  r: 13px;
+}
+.cs-chart .ca-barre {
+  stroke: var(--finger);
+  stroke-opacity: 0.65;
+}
+.cs-chart .cs-chord .ca-finger-label {
+  fill: #151625;
+  font-weight: 700;
+  font-size: 18px;
+}
+.cs-chart-key {
+  grid-column: span 2;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-content: center;
+  justify-items: center;
+  row-gap: 12px;
+  color: var(--ca-muted);
+  font-size: 13px;
+}
+.cs-chart-key span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.cs-chart-key b {
+  display: grid;
+  place-items: center;
+  width: 23px;
+  height: 23px;
+  background: var(--finger);
+  color: #151625;
+  border-radius: 50%;
+}
+.cs-chart[data-piano="true"] {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.cs-chart[data-piano="true"] .cs-chord {
+  padding: 8px;
+  display: grid;
+  align-content: space-between;
+  gap: 6px;
+  font-size: 13px;
+}
+.cs-chart .ca-piano {
+  max-height: 95px;
+}
+@media (max-width: 359px) {
+  .cs-chart {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 800px) {
+  .cs-chart,
+  .cs-chart[data-piano="true"] {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 10px;
+  }
+}
+.cs-chart .cs-piano-hand {
+  grid-column: 1 / -1;
+  color: var(--ca-muted);
+  font-size: 13px;
+}
+.cs-piano-notes {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+}
+.cs-piano-notes b {
+  display: block;
+  color: var(--ca-accent);
+}
+@media (max-width: 519px) {
+  [data-instrument="guitar-eadgbe"] .cs-chart {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
