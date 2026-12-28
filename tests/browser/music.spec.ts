@@ -293,7 +293,7 @@ test("chord cards open an editable exact voicing with reset and piano", async ({
 test("Explore uses three desktop columns and two phone columns", async ({
   page,
 }) => {
-  await page.goto("/music/chords?theme=dark");
+  await page.goto("/music/chords?view=explore&theme=dark");
   for (const instrument of ["guitar-eadgbe", "baritone-dgbe"]) {
     await page
       .getByRole("combobox", { name: "Instrument", exact: true })
@@ -336,7 +336,7 @@ test("exploration scrolls through chapters and resets for a new key", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/music/chords");
+  await page.goto("/music/chords?view=explore");
   const home = page.getByRole("region", { name: "Your key", exact: true });
   await expect(home.locator(".cs-chord")).toHaveCount(7);
   const cards = home.locator(".cs-chord");
@@ -681,4 +681,43 @@ test("heading key selector persists key and offers all chords", async ({
   await expect(page.locator(".cs-section-heading").first()).toContainText(
     "C♯ minor",
   );
+});
+
+test("default chart follows the reference and retains alternate fingers", async ({
+  page,
+}) => {
+  await page.goto("/music/chords/");
+  const select = page.locator(".cs-title select").first();
+  const cards = page.locator(".cs-chart .cs-chord");
+  const names =
+    "C C7 Am Am7 G G7 F F7 F7 Em Em Em7 D D7 Dm Dm7 A A7 Gm Gm7 Gm7 E E E7 B B7 Bm Bm7 B♭ B♭7 F♯m Cm G♯m C♯m".split(
+      " ",
+    );
+  for (const id of [
+    "guitar-eadgbe",
+    "baritone-dgbe",
+    "piano",
+    "ukulele-gcea",
+  ]) {
+    await select.selectOption(id);
+    await expect(cards.locator("h3")).toHaveText(names);
+    await expect(
+      cards.locator(id === "piano" ? ".ca-piano" : ".ca-uke-diagram"),
+    ).toHaveCount(34);
+    for (const width of [393, 1280]) {
+      await page.setViewportSize({ width, height: 852 });
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth),
+      ).toBeLessThanOrEqual(width);
+      await page.screenshot({ path: `/tmp/chart-${id}-${width}.png` });
+    }
+  }
+  await expect(cards.nth(19).locator("title")).toContainText(
+    "Fingers none, 3, 1, 2",
+  );
+  await expect(cards.nth(20).locator(".ca-barre")).toHaveCount(1);
+  await cards.nth(13).locator(".vw-diagram").click();
+  await expect(
+    page.locator(".cd-selected .ca-uke-diagram title"),
+  ).toContainText("frets 2, open, 2, open. Fingers 1, none, 2, none");
 });
