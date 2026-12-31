@@ -1,0 +1,111 @@
+.voice-trainer {
+  max-width: 480px;
+  margin: 0 auto 2rem;
+  text-align: center;
+  color: var(--site-text);
+  font-variant-numeric: tabular-nums;
+}
+.voice-trainer header,
+.voice-history {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin: 12px 0;
+}
+.voice-trainer h1 {
+  font:
+    400 2rem Georgia,
+    serif;
+}
+.voice-trainer h2 {
+  font-size: 1rem;
+  font-weight: 600;
+}
+.voice-trainer p,
+.voice-trainer span {
+  font-size: 0.875rem;
+  color: var(--site-muted);
+}
+.voice-meter {
+  background: var(--site-surface);
+  border: 1px solid var(--site-border);
+  border-radius: 18px;
+  padding: 20px 24px;
+}
+.voice-meter output {
+  display: block;
+  font:
+    400 clamp(4.8rem, 21vw, 6rem) / 1.2 Georgia,
+    serif;
+  color: var(--site-accent);
+}
+.voice-meter .voice-frequency {
+  font-size: 1.05rem;
+  min-height: 1.6em;
+  color: var(--site-text);
+}
+.voice-scale {
+  margin-top: 22px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px 0;
+}
+.voice-scale div {
+  position: relative;
+  grid-column: 1 / -1;
+  height: 16px;
+  background:
+    linear-gradient(
+      to right,
+      transparent 45%,
+      var(--site-soft) 45% 55%,
+      transparent 55%
+    ),
+    repeating-linear-gradient(
+      to right,
+      var(--site-border) 0 1px,
+      transparent 1px 5%
+    );
+  border-right: 1px solid var(--site-border);
+}
+.voice-scale div::before,
+.voice-scale i {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: -4px;
+  height: 24px;
+  width: 2px;
+  background: var(--site-accent);
+  transform: translateX(-50%);
+}
+.voice-scale i {
+  width: 6px;
+  border-radius: 4px;
+}
+.voice-scale span:first-of-type {
+  text-align: left;
+}
+.voice-scale span:last-child {
+  text-align: right;
+}
+.voice-trainer button {
+  background: var(--site-accent);
+  color: var(--site-surface);
+  font-size: 1.05rem;
+  font-weight: 600;
+  width: 100%;
+  min-height: 52px;
+  border-radius: 12px;
+  cursor: pointer;
+  margin: 12px 0;
+}
+.voice-trainer[data-music-playing="true"] button {
+  background: var(--site-soft);
+  color: var(--site-accent);
+}
+.voice-trainer svg {
+  width: 100%;
+  display: block;
+  margin: 0 auto 16px;
+}
