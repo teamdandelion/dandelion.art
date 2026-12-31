@@ -65,6 +65,7 @@ const isMusic = pathname === "/music" || pathname.startsWith("/music/");
                 ),
               ],
               ["Songs", "/music/songs/", pathname.startsWith("/music/songs")],
+              ["Voice", "/music/voice/", pathname === "/music/voice"],
               ["Piano", "/music/piano/", pathname === "/music/piano"],
               [
                 "Fretboard",
@@ -185,10 +186,22 @@ const isMusic = pathname === "/music" || pathname.startsWith("/music/");
     font-size: 0.95rem;
     border-radius: 6px;
   }
-  @media (max-width: 420px) {
+  @media (max-width: 500px) {
     .music-app-header a {
       padding-inline: 3px;
       font-size: clamp(12px, 3.6vw, 15px);
+    }
+  }
+  @media (max-width: 370px) {
+    .music-app-header {
+      padding-inline: 6px;
+      gap: 2px;
+    }
+    .music-app-header nav {
+      gap: 1px;
+    }
+    .music-app-header a {
+      padding-inline: 2px;
     }
   }
   .music-app-header a[aria-current="page"] {
